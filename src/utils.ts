@@ -59,6 +59,9 @@ export function generatePrimeProbePairs(
   const pool = shapeIds.map(String);
   if (pool.length < 8 || new Set(pool).size !== pool.length) throw new Error("Eight unique shapes are required");
   const keys = { different: String(responseKeys.different), same: String(responseKeys.same) };
+  if (!responseKeys.different || !responseKeys.same || keys.different === keys.same) {
+    throw new Error("Two distinct response keys are required");
+  }
   const rng = new PythonRandom(Math.trunc(seed));
   const schedule = balancedLabels(nTrials, labels, rng);
   const decks = new Map<ConditionId, Array<[boolean, boolean]>>();
@@ -104,10 +107,17 @@ export function buildShapeDisplay(settings: SettingsView, pair: PrimeProbePair, 
   const leftPos = (layout.left_pos as number[]).map(Number) as [number, number];
   const rightPos = (layout.right_pos as number[]).map(Number) as [number, number];
   const size = Number(layout.shape_scale);
-  const shape = (id: string, pos: [number, number], lineColor: string): StimSpec => ({
-    type: "shape", vertices: specs[id].map(([x, y]) => [Number(x), Number(y)]), size, pos,
-    units: "deg", fillColor: "transparent", lineColor, lineWidth: 0.08
-  });
+  const shape = (id: string, pos: [number, number], lineColor: string): StimSpec => {
+    // Shared SVG rendering centers each bounding box and pads it by 15% on each edge.
+    // Restore the desktop scale and origin so superposed outlines stay registered.
+    const vertices = specs[id];
+    const x = vertices.map(v => v[0]), y = vertices.map(v => v[1]);
+    const span = Math.max(Math.max(...x)-Math.min(...x), Math.max(...y)-Math.min(...y));
+    const center = (axis: number[]) => size * (Math.max(...axis) + Math.min(...axis)) / 2;
+    return { type: "shape", vertices, size: span * 1.3 * size,
+      pos: [pos[0]+center(x), pos[1]+center(y)], units: "deg",
+      fillColor: "transparent", lineColor, lineWidth: 0.08 };
+  };
   const target = String(pair[`${phase}_target`]);
   const reference = String(pair[`${phase}_reference`]);
   const distractor = pair[`${phase}_distractor`];

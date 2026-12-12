@@ -29,3 +29,9 @@ The shared runner discovers this sibling folder from `psyflow-web`, where it can
 ## Transfer audit
 
 See `transfer_node.md` for the canonical-to-web alignment matrix, intentional browser differences, and validation evidence.
+
+## Analysis and validation
+
+The export contains 36 practice and 168 scored pairs. F means different, J means same. A timeout on either display makes the pair incorrect. Only pairs with two correct responses contribute to the negative_priming_ms contrast on the final row. It is the median negative-priming probe RT minus the control median, in milliseconds. Missing contrasts stay empty. Web rendering compensates for the shared SVG view box padding. Participant-specific seeds match desktop SHA-256 modulo 100000000 and require Web Crypto in a secure browser context.
+
+The analysis export includes subject_id and run_mode. Automated profiles use synthetic responses only.

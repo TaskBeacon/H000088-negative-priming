@@ -23,7 +23,7 @@ function waitScreen(stimBank: StimBank, id: string, stimId: string, trialIndex: 
   set_trial_context(unit, { trial_id: id, phase: id, deadline_s: null, valid_keys: ["space"], block_id: id,
     condition_id: id, task_factors: { stage: id }, stim_id: stimId });
   unit.waitAndContinue({ keys: ["space"] });
-  return trial.build();
+  return trial.excludeFromReduced().build();
 }
 
 function compilePair(settings: SettingsView, stimBank: StimBank, pair: PrimeProbePair,
@@ -33,7 +33,7 @@ function compilePair(settings: SettingsView, stimBank: StimBank, pair: PrimeProb
   return trial.build();
 }
 
-function buildTrials(settings: SettingsView, stimBank: StimBank) {
+export function buildTrials(settings: SettingsView, stimBank: StimBank) {
   reset_trial_counter();
   const labels = (settings.conditions as unknown[]).map(String);
   const shapes = (settings.shape_ids as unknown[]).map(String);
@@ -54,12 +54,21 @@ function buildTrials(settings: SettingsView, stimBank: StimBank) {
       trials.push(waitScreen(stimBank, `block_break_${blockNumber}`, "block_break", 9000 + blockIdx, (rows) => {
         const blockRows = rows.filter((row) => row.block_id === blockId && row.is_practice === false);
         const accuracy = blockRows.length ? blockRows.filter((row) => row.pair_correct === true).length / blockRows.length : 0;
-        return { block_number: blockNumber, accuracy };
+        return { block_number: blockNumber, accuracy_text: (accuracy * 100).toFixed(1) + "%" };
       }));
     }
   }
-  trials.push(waitScreen(stimBank, "good_bye", "good_bye", 9999, summarize));
+  trials.push(waitScreen(stimBank, "good_bye", "good_bye", 9999, rows => {
+    const summary = summarize(rows);
+    return { ...summary, accuracy_text: (summary.accuracy * 100).toFixed(1) + "%" };
+  }));
   return trials;
+}
+
+// PsyFlow desktop derives same_within_sub from SHA-256 modulo 10^8.
+export async function subjectSeed(subject: string) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(subject));
+  return new Uint8Array(digest).reduce((remainder, byte) => (remainder * 256 + byte) % 100000000, 0);
 }
 
 export async function main(root: HTMLElement) {
@@ -71,7 +80,11 @@ export async function main(root: HTMLElement) {
     root, task_id: TASK_ID, task_name: "Negative Priming",
     task_description: "Browser companion for canonical T000088, preserving the abstract-shape prime-probe identity manipulation and F/J same-different responses.",
     settings, subInfo: new SubInfo(parsed.subform_config), stimBank,
-    buildTrials: () => buildTrials(settings, stimBank)
+    buildTrials: async ({subject_id}) => {
+      settings.overall_seed = await subjectSeed(String(subject_id));
+      settings.set_block_seed(settings.overall_seed);
+      return buildTrials(settings, stimBank);
+    }
   });
 }
 

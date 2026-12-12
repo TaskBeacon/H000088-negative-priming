@@ -14,13 +14,13 @@ window:
   units: deg
   screen: 0
   bg_color: black
-  fullscreen: false
+  fullscreen: true
   monitor_width_cm: 35.5
   monitor_distance_cm: 57
 
 task:
   task_name: Negative Priming
-  save_path: ./outputs/web
+  save_path: ./outputs
   language: Chinese
   voice_name: zh-CN-YunyangNeural
   voice_enabled: false
@@ -51,8 +51,6 @@ task:
   seed_mode: same_within_sub
   overall_seed: 88088
   response_mode: keyboard
-  input_mode: keyboard
-  hide_cursor: true
   phase_order: [instruction, ready, pre_pair_blank, prime_fixation, prime_response, inter_display_blank, probe_fixation, probe_response, block_break, good_bye]
 
 timing:
@@ -79,8 +77,8 @@ stimuli:
     pos: [0, 0]
   ready_prompt: {type: text, font: SimHei, text: "准备好了吗？\n\n按空格键开始", color: "#60A5FA", height: 0.72, wrapWidth: 18, pos: [0, 0]}
   block_start: {type: text, font: SimHei, text: "第 {block_number} / {total_blocks} 组\n\n按空格键开始", color: white, height: 0.72, wrapWidth: 18, pos: [0, 0]}
-  block_break: {type: text, font: SimHei, text: "第 {block_number} 组完成\n\n本组正确率：{accuracy:.1%}\n\n请休息，准备好后按空格键继续。", color: white, height: 0.68, wrapWidth: 21, pos: [0, 0]}
-  good_bye: {type: text, font: SimHei, text: "任务完成\n\n总体正确率：{accuracy:.1%}\n负启动效应：{negative_priming_text}\n\n按空格键退出。", color: white, height: 0.68, wrapWidth: 21, pos: [0, 0]}
+  block_break: {type: text, font: SimHei, text: "第 {block_number} 组完成\n\n本组正确率：{accuracy_text}\n\n请休息，准备好后按空格键继续。", color: white, height: 0.68, wrapWidth: 21, pos: [0, 0]}
+  good_bye: {type: text, font: SimHei, text: "任务完成\n\n总体正确率：{accuracy_text}\n负启动效应：{negative_priming_text}\n\n按空格键退出。", color: white, height: 0.68, wrapWidth: 21, pos: [0, 0]}
   fixation: {type: text, font: SimHei, text: "+", color: white, height: 0.72, pos: [0, 0]}
   blank_screen: {type: rect, width: 30, height: 20, fillColor: black, lineColor: black, pos: [0, 0]}
 
